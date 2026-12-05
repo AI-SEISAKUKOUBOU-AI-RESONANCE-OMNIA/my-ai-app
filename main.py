@@ -4,7 +4,10 @@ from openai import OpenAI
 app=FastAPI()
 client=OpenAI()
 model_name="gpt-6.2-astra"
-prompt="次のメモを一文で要約して。メモに書かれていないことは足さないで："
+instructions="あなたは、学習メモを要約する係です。メモを一文で要約してください。メモに書かれていないことは足さないでください。"
+def summarize(text):
+    response = client.responses.create(model=model_name,instructions=instructions,input=text)
+    return response.output_text
 class Memo(BaseModel):
     text:str
 @app.get("/hello")
@@ -13,5 +16,5 @@ def read_root():
 
 @app.post("/memos")
 def create_memo(memo:Memo):
-    response=client.responses.create(model=model_name,input=prompt+memo.text)
-    return{"memo":memo.text,"summary":response.output_text}
+    summary = summarize(memo.text)
+    return{"memo":memo.text,"summary":summary}  
