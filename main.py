@@ -1,5 +1,6 @@
 import sqlite3
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from openai import OpenAI
 app=FastAPI()
@@ -28,7 +29,9 @@ class MemoResult(BaseModel):
 @app.get("/hello")
 def read_root():
     return{"message":"今日はいい天気"}
-
+@app.get("/")
+def read_index():
+    return FileResponse("index.html")
 @app.post("/memos")
 def create_memo(memo:Memo):
     result = summarize(memo.text)
